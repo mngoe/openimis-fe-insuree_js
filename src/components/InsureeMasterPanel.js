@@ -21,7 +21,15 @@ const styles = (theme) => ({
     height: "100%",
   },
 });
-import { DEFAULT, FAMILY_TYPE_POLYGAMY_CODE, INSUREE_PREFERRED_PAYMENT_METHOD, PASSPORT_MIN_LENGTH, PASSPORT_MAX_LENGTH } from "../constants";
+import {
+  DEFAULT,
+  FAMILY_TYPE_POLYGAMY_CODE,
+  FAMILY_HEAD_RELATION_ID,
+  SPOUSE_RELATION_ID,
+  INSUREE_PREFERRED_PAYMENT_METHOD,
+  PASSPORT_MIN_LENGTH,
+  PASSPORT_MAX_LENGTH,
+} from "../constants";
 
 const INSUREE_INSUREE_CONTRIBUTION_KEY = "insuree.Insuree";
 const INSUREE_INSUREE_PANELS_CONTRIBUTION_KEY = "insuree.Insuree.panels";
@@ -108,6 +116,17 @@ class InsureeMasterPanel extends FormPanel {
       family
     } = this.props;
     const locationId = this.getLocationId(insuree, family);
+    const isFamilyHead =
+      !!edited &&
+      !!edited.family &&
+      !!edited.family.headInsuree &&
+      edited.family.headInsuree.id === edited.id;
+    const relationshipId =
+      !!edited && !!edited.relationship
+        ? !isFamilyHead && edited.relationship.id === FAMILY_HEAD_RELATION_ID
+          ? SPOUSE_RELATION_ID
+          : edited.relationship.id
+        : "";
     return (
       <Grid container>
         <Grid item xs={12}>
@@ -120,22 +139,19 @@ class InsureeMasterPanel extends FormPanel {
               </Grid>
               <Grid item xs={9}>
                 <Grid container justify="flex-end">
-                  {!!edited &&
-                    !!edited.family &&
-                    !!edited.family.headInsuree &&
-                    edited.family.headInsuree.id !== edited.id && (
-                      <Grid item xs={3}>
-                        <PublishedComponent
-                          pubRef="insuree.RelationPicker"
-                          withNull={false}
-                          required={true}
-                          nullLabel={formatMessage(this.props.intl, "insuree", `Relation.none`)}
-                          readOnly={readOnly}
-                          value={!!edited && !!edited.relationship ? edited.relationship.id : ""}
-                          onChange={(v) => this.updateAttribute("relationship", { id: v })}
-                        />
-                      </Grid>
-                    )}
+                  {!!edited && !!edited.family && !!edited.family.headInsuree && !isFamilyHead && (
+                    <Grid item xs={3}>
+                      <PublishedComponent
+                        pubRef="insuree.RelationPicker"
+                        withNull={false}
+                        required={true}
+                        nullLabel={formatMessage(this.props.intl, "insuree", `Relation.none`)}
+                        readOnly={readOnly}
+                        value={relationshipId}
+                        onChange={(v) => this.updateAttribute("relationship", { id: v })}
+                      />
+                    </Grid>
+                  )}
                   {!!actions &&
                     actions.map((a, idx) => {
                       return (
