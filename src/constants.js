@@ -33,6 +33,8 @@ export const DEFAULT = {
   GENERIC_VOUCHER_ENABLED: false,
 };
 export const FAMILY_TYPE_POLYGAMY_CODE = "P";
+export const FAMILY_HEAD_RELATION_ID = 1;
+export const SPOUSE_RELATION_ID = 2;
 export const INSUREE_PREFERRED_PAYMENT_METHOD = "PB"
 
 export const WITHOUT_STR = "without"

@@ -9,7 +9,7 @@ import {
   formatGQLString,
   graphqlWithVariables,
 } from "@openimis/fe-core";
-import { INSUREE_ACTIVE_STRING } from "./constants";
+import { INSUREE_ACTIVE_STRING, FAMILY_HEAD_RELATION_ID, SPOUSE_RELATION_ID } from "./constants";
 
 //NOTE: Fetching all INSUREE_FULL_PROJECTION fields except family.
 const FAMILY_HEAD_PROJECTION = (mm) => [
@@ -408,6 +408,18 @@ function formatInsureePhoto(photo) {
 }
 
 export function formatInsureeGQL(mm, insuree) {
+  const relationshipId =
+    !!insuree.relationship &&
+    insuree.relationship.id === FAMILY_HEAD_RELATION_ID &&
+    !!insuree.family &&
+    !!insuree.family.headInsuree &&
+    insuree.family.headInsuree.id !== insuree.id
+      ? SPOUSE_RELATION_ID
+      : insuree.relationship?.id;
+  const isHead =
+    !!insuree.family && !!insuree.family.headInsuree && !!insuree.family.headInsuree.id
+      ? insuree.family.headInsuree.id === insuree.id
+      : !!insuree.head;
   return `
     ${insuree.uuid !== undefined && insuree.uuid !== null ? `uuid: "${insuree.uuid}"` : ""}
     ${!!insuree.chfId ? `chfId: "${formatGQLString(insuree.chfId)}"` : ""}
@@ -415,7 +427,7 @@ export function formatInsureeGQL(mm, insuree) {
     ${!!insuree.otherNames ? `otherNames: "${formatGQLString(insuree.otherNames)}"` : ""}
     ${!!insuree.gender && !!insuree.gender.code ? `genderId: "${insuree.gender.code}"` : ""}
     ${!!insuree.dob ? `dob: "${insuree.dob}"` : ""}
-    head: ${!!insuree.head}
+    head: ${isHead}
     ${!!insuree.marital ? `marital: "${insuree.marital}"` : ""}
     ${!!insuree.passport ? `passport: "${formatGQLString(insuree.passport)}"` : ""}
     ${!!insuree.phone ? `phone: "${formatGQLString(insuree.phone)}"` : ""}
@@ -432,7 +444,7 @@ export function formatInsureeGQL(mm, insuree) {
     ${!!insuree.education && !!insuree.education.id ? `educationId: ${insuree.education.id}` : ""}
     ${!!insuree.typeOfId && !!insuree.typeOfId.code ? `typeOfIdId: "${insuree.typeOfId.code}"` : ""}
     ${!!insuree.family && !!insuree.family.id ? `familyId: ${decodeId(insuree.family.id)}` : ""}
-    ${!!insuree.relationship && !!insuree.relationship.id ? `relationshipId: ${insuree.relationship.id}` : ""}
+    ${!!relationshipId ? `relationshipId: ${relationshipId}` : ""}
     ${!!insuree.status ? `status: "${insuree.status}"` : ""}
     ${!!insuree.statusDate && !!insuree.status != INSUREE_ACTIVE_STRING ? `statusDate: "${insuree.statusDate}"` : ""}
     ${
