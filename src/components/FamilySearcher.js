@@ -32,23 +32,31 @@ class FamilySearcher extends Component {
 
   constructor(props) {
     super(props);
-    this.rowsPerPageOptions = props.modulesManager.getConf(
-      "fe-insuree",
-      "familyFilter.rowsPerPageOptions",
-      [10, 20, 50, 100],
-    );
-    this.defaultPageSize = props.modulesManager.getConf("fe-insuree", "familyFilter.defaultPageSize", 10);
-    this.locationLevels = this.props.modulesManager.getConf("fe-location", "location.Location.MaxLevels", 4);
-    this.renderLastNameFirst = props.modulesManager.getConf(
-      "fe-insuree",
-      "renderLastNameFirst",
-      DEFAULT.RENDER_LAST_NAME_FIRST,
-    );
-    this.isDefaultFetchFamilyActivated = this.props.modulesManager.getConf(
-      "fe-insuree",
-      "isDefaultFetchFamilyActivated",
-      true
-    );
+    const defaultRowsPerPageOptions = [10, 20, 50, 100];
+    // getConf() only falls back when the key is undefined: an explicit null in the
+    // module configuration must not reach TablePagination (rowsPerPageOptions.length).
+    this.rowsPerPageOptions =
+      props.modulesManager.getConf(
+        "fe-insuree",
+        "familyFilter.rowsPerPageOptions",
+        defaultRowsPerPageOptions,
+      ) ?? defaultRowsPerPageOptions;
+    this.defaultPageSize =
+      props.modulesManager.getConf("fe-insuree", "familyFilter.defaultPageSize", 10) ?? 10;
+    this.locationLevels =
+      this.props.modulesManager.getConf("fe-location", "location.Location.MaxLevels", 4) ?? 4;
+    this.renderLastNameFirst =
+      props.modulesManager.getConf(
+        "fe-insuree",
+        "renderLastNameFirst",
+        DEFAULT.RENDER_LAST_NAME_FIRST,
+      ) ?? DEFAULT.RENDER_LAST_NAME_FIRST;
+    this.isDefaultFetchFamilyActivated =
+      this.props.modulesManager.getConf(
+        "fe-insuree",
+        "isDefaultFetchFamilyActivated",
+        true
+      ) ?? true;
   }
 
   componentDidMount() {
